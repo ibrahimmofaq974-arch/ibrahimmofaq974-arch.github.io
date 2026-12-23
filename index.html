@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مصاريفي</title>
+<title>المحفظة المنزلية</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f6b57">
 <style>
@@ -21,23 +21,22 @@ li{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px 
 </head>
 <body>
 <main>
-<h1>مصاريفي</h1>
+<h1>المحفظة المنزلية</h1>
 <label>الميزانية الشهرية<input id="b" type="number" min="0" inputmode="decimal"></label>
 <form id="f">
-<label>نوع المصروف<select id="t"><option>مواصلات</option><option>وجبات</option><option>مشتريات</option><option>سفر</option><option>أخرى</option></select></label>
+<label>النوع<select id="t"><option>مواصلات</option><option>وجبات</option><option>مشتريات</option><option>سفر</option><option>صيدلية</option><option>ادخار</option><option>أخرى</option></select></label>
 <label>المبلغ<input id="a" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
 <label>التاريخ<input id="d" type="date" required></label>
-<button class="add">أضف المصروف</button>
+<button class="add">أضف</button>
 </form>
 <h2>مصروف هذا الشهر</h2><div class="total" id="sum">0</div><div id="left"></div>
+<h2>مجموع المدخرات</h2><div class="total" id="sv">0</div>
 <h2>حسب النوع هذا الشهر</h2><ul id="by"></ul>
 <h2>السجل</h2><ul id="log"></ul>
- <h2>مجموع المدخرات</h2><div class="total" id="sv">0</div>
 <p><a href="privacy.html">سياسة الخصوصية</a></p>
 </main>
 <script>
-const $=id=>document.getElementById(id); const total=month.filter(x=>x.t!=='ادخار').reduce((s,x)=>s+x.c,0),left=Math.round($('b').value*100)-month.reduce((s,x)=>s+x.c,0);
- $('sv').textContent=fmt(list.filter(x=>x.t==='ادخار').reduce((s,x)=>s+x.c,0));
+const $=id=>document.getElementById(id);
 let list=[];try{list=JSON.parse(localStorage.getItem('expenses'))||[]}catch(e){}
 const now=new Date();
 const today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -45,12 +44,14 @@ $('d').value=today;
 try{$('b').value=localStorage.getItem('budget')||''}catch(e){}
 $('b').oninput=()=>{try{localStorage.setItem('budget',$('b').value)}catch(e){}draw()};
 const fmt=c=>(c/100).toLocaleString('en',{maximumFractionDigits:2});
+const add=a=>a.reduce((s,x)=>s+x.c,0);
 function row(text,end){const li=document.createElement('li'),s=document.createElement('span');s.textContent=text;li.append(s,end);return li}
 function draw(){
  const month=list.filter(x=>x.d.startsWith(today.slice(0,7))),by={};
  month.forEach(x=>by[x.t]=(by[x.t]||0)+x.c);
- const total=month.reduce((s,x)=>s+x.c,0),left=Math.round($('b').value*100)-total;
- $('sum').textContent=fmt(total);
+ const left=Math.round($('b').value*100)-add(month);
+ $('sum').textContent=fmt(add(month.filter(x=>x.t!=='ادخار')));
+ $('sv').textContent=fmt(add(list.filter(x=>x.t==='ادخار')));
  $('left').textContent=!$('b').value?'':left<0?'تجاوزت الميزانية بمقدار '+fmt(-left):'المتبقي: '+fmt(left);
  $('by').replaceChildren(...Object.entries(by).map(([t,c])=>row(t,fmt(c))));
  $('log').replaceChildren(...list.map((x,i)=>{
@@ -64,5 +65,4 @@ draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
-</html>
-<option>صيدلية</option><option>ادخار</option>
+</html> 
