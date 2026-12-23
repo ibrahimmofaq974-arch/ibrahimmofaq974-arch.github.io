@@ -35,7 +35,8 @@ li{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px 
 <p><a href="privacy.html">سياسة الخصوصية</a></p>
 </main>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id); const total=month.filter(x=>x.t!=='ادخار').reduce((s,x)=>s+x.c,0),left=Math.round($('b').value*100)-month.reduce((s,x)=>s+x.c,0);
+ $('sv').textContent=fmt(list.filter(x=>x.t==='ادخار').reduce((s,x)=>s+x.c,0));
 let list=[];try{list=JSON.parse(localStorage.getItem('expenses'))||[]}catch(e){}
 const now=new Date();
 const today=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
